@@ -1,58 +1,20 @@
-import express, { type Request, type Response, type NextFunction } from "express";
+import express, { type Request, type Response } from "express";
 import cors from "cors";
-import jwt, { type JwtPayload } from "jsonwebtoken";
 import { Scalar } from "@scalar/express-api-reference";
 import { createProxyMiddleware } from "http-proxy-middleware";
+import { verifyToken } from "./middleware/verifyToken";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || "rahasia_super_aman";
 
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || "http://127.0.0.1:3001";
 const TODO_SERVICE_URL = process.env.TODO_SERVICE_URL || "http://127.0.0.1:3002";
 const NOTIFICATION_SERVICE_URL = process.env.NOTIFICATION_SERVICE_URL || "http://127.0.0.1:3003";
 
-interface AuthTokenPayload extends JwtPayload {
-  id?: string;
-  userId?: string;
-}
-
 app.use(cors());
 
 // ==========================================
-// 1. MIDDLEWARE VERIFIKASI JWT TERPUSAT
-// ==========================================
-const verifyToken = (req: Request, res: Response, next: NextFunction): void => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    res.status(401).json({ message: "Token tidak ditemukan" });
-    return;
-  }
-
-  const token = authHeader.split(" ")[1];
-  if (!token) {
-    res.status(401).json({ message: "Format token tidak valid" });
-    return;
-  }
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as AuthTokenPayload;
-    const extractedUserId = decoded.id ?? decoded.userId;
-
-    if (!extractedUserId) {
-      res.status(403).json({ message: "Payload token tidak memuat user ID" });
-      return;
-    }
-
-    req.headers["x-user-id"] = String(extractedUserId);
-    next();
-  } catch {
-    res.status(403).json({ message: "Token tidak valid atau kedaluwarsa" });
-  }
-};
-
-// ==========================================
-// 2. SCALAR API REFERENCE TERPUSAT DI /docs
+// 1. SCALAR API REFERENCE TERPUSAT DI /docs
 // ==========================================
 const fetchOpenApiSpec = (serviceName: string, serviceUrl: string) => {
   return async (_req: Request, res: Response): Promise<void> => {
@@ -72,7 +34,7 @@ const fetchOpenApiSpec = (serviceName: string, serviceUrl: string) => {
       res.json(spec);
     } catch (error) {
       res.status(502).json({
-        message: `${serviceName} tidak dapat dijangkau di${serviceUrl}`,
+        message: `${serviceName} tidak dapat dijangkau di ${serviceUrl}`,
         error: error instanceof Error ? error.message : String(error),
       });
     }
@@ -110,7 +72,7 @@ app.use(
 );
 
 // ==========================================
-// 3. ROUTING PROXY KE MASING-MASING SERVICE
+// 2. ROUTING PROXY KE MASING-MASING SERVICE
 // ==========================================
 
 // Rute Publik: Auth Service (/api/auth/register -> http://127.0.0.1:3001/auth/register)

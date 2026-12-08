@@ -12,16 +12,6 @@
     }
   ],
   "paths": {
-    "/health": {
-      "get": {
-        "description": "",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/docs/auth.json": {
       "get": {
         "description": "",
