@@ -1,10 +1,17 @@
 {
   "name": "notification-service",
-  "module": "index.ts",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "swagger": "bun src/swagger.ts",
+    "dev": "bun run swagger && bun --watch src/index.ts",
+    "start": "bun run swagger && bun src/index.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
@@ -14,9 +21,5 @@
   },
   "peerDependencies": {
     "typescript": "^7"
-  },
-  "dependencies": {
-    "cors": "^2.8.6",
-    "express": "^5.3.0"
   }
 }

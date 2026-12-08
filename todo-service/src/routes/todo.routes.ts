@@ -70,6 +70,21 @@ router.post("/", (req: Request, res: Response): void => {
     [id, userId, title, description, priority]
   );
 
+  // ---> TARUH DI SINI (setelah simpan ke DB, sebelum kirim respons) <---
+  fetch("http://127.0.0.1:3003/notifications", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-user-id": userId,
+    },
+    body: JSON.stringify({
+      title: "Tugas Baru Dibuat",
+      message: `Anda menambahkan tugas baru: "${title}"`,
+    }),
+  }).catch((err) => {
+    console.error("Gagal mengirim notifikasi:", err);
+  });
+
   res.status(201).json({
     message: "Tugas berhasil dibuat",
     data: {
