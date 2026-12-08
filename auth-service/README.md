@@ -37,6 +37,65 @@ auth-service/
 │   └── index.ts              # Entry point Express server
 ├── .env                      # Konfigurasi port dan JWT secret
 ├── auth.sqlite               # Database lokal pengguna (otomatis dibuat)
+├── Dockerfile
 ├── package.json
 ├── tsconfig.json
 └── README.md
+```
+
+---
+
+## Prasyarat
+
+- [Bun](https://bun.com) v1.3+ (dikembangkan menggunakan Bun v1.4.5)
+
+---
+
+## Instalasi & Konfigurasi
+
+1. **Instal dependensi:**
+   ```bash
+   bun install
+   ```
+
+2. **Konfigurasi Environment Variables:**
+   Buat file `.env` di root folder `auth-service`:
+   ```env
+   PORT=3001
+   JWT_SECRET=rahasia_super_aman
+   ```
+   > **Catatan:** Nilai `JWT_SECRET` pada `auth-service` **harus sama persis** dengan yang dikonfigurasi pada `api-gateway` agar token yang diterbitkan dapat diverifikasi di gateway.
+
+---
+
+## Menjalankan Aplikasi
+
+- **Generate Spesifikasi OpenAPI secara manual:**
+  ```bash
+  bun run swagger
+  ```
+
+- **Mode Development (otomatis generate Swagger & hot-reload):**
+  ```bash
+  bun run dev
+  ```
+
+- **Mode Produksi:**
+  ```bash
+  bun run start
+  ```
+
+- **Pengecekan Tipe & Format Kode:**
+  ```bash
+  bun check
+  bun fmt
+  ```
+
+---
+
+## Alur Autentikasi
+
+1. Klien mengirimkan permintaan `POST /api/auth/login` ke **API Gateway** (`port 3000`).
+2. **API Gateway** meneruskan permintaan tersebut ke **Auth Service** (`http://127.0.0.1:3001/auth/login`).
+3. **Auth Service** memverifikasi kecocokan *password* di `auth.sqlite`, lalu menandatangani token JWT dan mengembalikannya ke klien.
+4. Token tersebut kemudian digunakan klien pada header `Authorization: Bearer <token>` untuk mengakses endpoint terproteksi di **Todo Service** maupun **Notification Service**.

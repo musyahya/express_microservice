@@ -38,6 +38,65 @@ notification-service/
 │   └── index.ts                    # Entry point Express server
 ├── .env                            # Konfigurasi port service
 ├── notification.sqlite             # Database lokal notifikasi (otomatis dibuat)
+├── Dockerfile
 ├── package.json
 ├── tsconfig.json
 └── README.md
+```
+
+---
+
+## Prasyarat
+
+- [Bun](https://bun.com) v1.3+ (dikembangkan menggunakan Bun v1.4.5)
+- Service terkait dalam arsitektur:
+  - **API Gateway** (`http://127.0.0.1:3000`) sebagai pintu masuk dan penyedia header `x-user-id`
+  - **Todo Service** (`http://127.0.0.1:3002`) sebagai pengirim pemicu notifikasi otomatis saat tugas dibuat
+
+---
+
+## Instalasi & Konfigurasi
+
+1. **Instal dependensi:**
+   ```bash
+   bun install
+   ```
+
+2. **Konfigurasi Environment Variables:**
+   Buat file `.env` di root folder `notification-service`:
+   ```env
+   PORT=3003
+   ```
+
+---
+
+## Menjalankan Aplikasi
+
+- **Generate Spesifikasi OpenAPI secara manual:**
+  ```bash
+  bun run swagger
+  ```
+
+- **Mode Development (otomatis generate Swagger & hot-reload):**
+  ```bash
+  bun run dev
+  ```
+
+- **Mode Produksi:**
+  ```bash
+  bun run start
+  ```
+
+- **Pengecekan Tipe & Format Kode:**
+  ```bash
+  bun check
+  bun fmt
+  ```
+
+---
+
+## Alur Kerja & Integrasi
+
+1. **Pemicu Otomatis dari Todo Service:** Saat pengguna membuat tugas baru (`POST /api/todos`), **Todo Service** langsung menembakkan permintaan `POST http://127.0.0.1:3003/notifications` dengan menyertakan `x-user-id` milik pengguna.
+2. **Penyimpanan ke Database:** **Notification Service** menyimpan pesan notifikasi baru tersebut ke `notification.sqlite` dengan status awal belum dibaca (`is_read = false`).
+3. **Akses Klien via Gateway:** Pengguna dapat melihat daftar notifikasi melalui `GET /api/notifications` dan memperbarui status bacanya melalui `PATCH /api/notifications/:id/read` dengan menyertakan `Authorization: Bearer <token>`.
