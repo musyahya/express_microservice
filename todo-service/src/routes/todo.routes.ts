@@ -70,7 +70,6 @@ router.post("/", (req: Request, res: Response): void => {
     [id, userId, title, description, priority]
   );
 
-  // ---> TARUH DI SINI (setelah simpan ke DB, sebelum kirim respons) <---
   fetch("http://127.0.0.1:3003/notifications", {
     method: "POST",
     headers: {
