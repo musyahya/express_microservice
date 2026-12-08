@@ -19,11 +19,6 @@ interface AuthTokenPayload extends JwtPayload {
 
 app.use(cors());
 
-// Health check API Gateway
-app.get("/health", (_req: Request, res: Response) => {
-  res.status(200).json({ service: "api-gateway", status: "UP" });
-});
-
 // ==========================================
 // 1. MIDDLEWARE VERIFIKASI JWT TERPUSAT
 // ==========================================
@@ -117,32 +112,36 @@ app.use(
 // ==========================================
 // 3. ROUTING PROXY KE MASING-MASING SERVICE
 // ==========================================
+
+// Rute Publik: Auth Service (/api/auth/register -> http://127.0.0.1:3001/auth/register)
 app.use(
   "/api/auth",
   createProxyMiddleware({
     target: AUTH_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { "^/api/auth": "/auth" },
+    pathRewrite: (path) => `/auth${path}`,
   })
 );
 
+// Rute Terproteksi: Todo Service (/api/todos -> http://127.0.0.1:3002/todos)
 app.use(
   "/api/todos",
   verifyToken,
   createProxyMiddleware({
     target: TODO_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { "^/api/todos": "/todos" },
+    pathRewrite: (path) => `/todos${path}`,
   })
 );
 
+// Rute Terproteksi: Notification Service (/api/notifications -> http://127.0.0.1:3003/notifications)
 app.use(
   "/api/notifications",
   verifyToken,
   createProxyMiddleware({
     target: NOTIFICATION_SERVICE_URL,
     changeOrigin: true,
-    pathRewrite: { "^/api/notifications": "/notifications" },
+    pathRewrite: (path) => `/notifications${path}`,
   })
 );
 
