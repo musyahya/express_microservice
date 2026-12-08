@@ -70,7 +70,11 @@ router.post("/", (req: Request, res: Response): void => {
     [id, userId, title, description, priority]
   );
 
-  fetch("http://127.0.0.1:3003/notifications", {
+  const NOTIFICATION_SERVICE_URL =
+  process.env.NOTIFICATION_SERVICE_URL || "http://127.0.0.1:3003";
+
+  // Di dalam router.post("/", ...):
+  fetch(`${NOTIFICATION_SERVICE_URL}/notifications`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
