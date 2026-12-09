@@ -79,15 +79,30 @@ Seluruh service telah dilengkapi `Dockerfile` dan dikonfigurasi dalam `docker-co
 
 ### 1. Persiapan WSL 2 & Docker Desktop (Khusus Windows)
 
-Jika Docker Desktop menampilkan pesan *WSL not installed* atau perintah `docker` belum dikenali di terminal:
+Docker Desktop di Windows mewajibkan **WSL 2** (WSL 1 tidak didukung). Jika Docker Desktop menampilkan pesan *WSL not installed* atau perintah `docker` belum dikenali di terminal, ikuti langkah berikut:
 
-1. **Instal WSL 2:** Buka **PowerShell sebagai Administrator** (*Run as administrator*), lalu jalankan:
+1. **Cek Status & Versi WSL Saat Ini:**
+   Buka **PowerShell** dan jalankan perintah berikut untuk mengecek apakah WSL sudah terpasang serta memastikan versinya adalah **WSL 2**:
+   ```powershell
+   wsl --version   # Cek nomor versi WSL dan kernel Linux
+   wsl --status    # Pastikan tertulis Default Version: 2
+   wsl -l -v       # Cek daftar distro Linux beserta versi WSL-nya (1 atau 2)
+   ```
+   *(Jika masih menggunakan versi 1, ubah default ke versi 2 dengan perintah `wsl --set-default-version 2`.)*
+
+2. **Instal WSL 2 (Jika Belum Terpasang):**
+   Buka **PowerShell sebagai Administrator** (*Run as administrator*), lalu jalankan:
    ```powershell
    wsl --install
    ```
-2. **Restart Windows** agar instalasi WSL 2 dan fitur virtualisasi aktif sepenuhnya.
-3. **Jalankan Docker Desktop:** Buka aplikasi **Docker Desktop** dari Start Menu dan tunggu hingga status di pojok kiri bawah menunjukkan **Engine running**.
-4. **Verifikasi di Terminal:**
+
+3. **Restart Windows:**
+   Wajib restart komputer agar instalasi WSL 2 dan fitur virtualisasi aktif sepenuhnya.
+
+4. **Jalankan Docker Desktop:**
+   Buka aplikasi **Docker Desktop** dari Start Menu dan tunggu hingga status di pojok kiri bawah menunjukkan **Engine running**.
+
+5. **Verifikasi Docker di Terminal:**
    ```bash
    docker --version
    docker compose version
