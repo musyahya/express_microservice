@@ -67,7 +67,7 @@ coba_express_microservice/
 
 - **Jika menjalankan dengan Container (Direkomendasikan):**
   - **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** (sudah termasuk **Docker Engine** dan **Docker Compose**)
-  - **Khusus Pengguna Windows:** **WSL 2 (*Windows Subsystem for Linux*)** aktif sebagai *backend* Docker Desktop
+  - **Khusus Pengguna Windows:** **WSL 2 (*Windows Subsystem for Linux*)** aktif sebagai *backend* Docker Desktop ([Panduan Instalasi WSL](https://learn.microsoft.com/en-us/windows/wsl/install))
 - **Jika menjalankan secara Lokal tanpa Docker:**
   - **[Bun](https://bun.com)** v1.3+
 
@@ -227,3 +227,12 @@ Setelah seluruh service berjalan (baik via Docker maupun lokal), buka **`http://
 3. **Cek Notifikasi Otomatis (`Notification Service`):**
    - Pindah *dropdown* kiri atas ke **Notification Service**.
    - Jalankan `GET /notifications` menggunakan token JWT yang sama—notifikasi *"Tugas Baru Dibuat"* akan muncul secara otomatis hasil komunikasi internal dari **Todo Service**.
+
+---
+
+## Referensi
+
+- [Docker Desktop Official](https://www.docker.com/products/docker-desktop/) — Unduh dan instal Docker Desktop (termasuk Docker Engine & Docker Compose)
+- [Install WSL | Microsoft Learn](https://learn.microsoft.com/en-us/windows/wsl/install) — Dokumentasi resmi instalasi Windows Subsystem for Linux (WSL 2) di Windows
+- [Bun Documentation](https://bun.com/docs) — Dokumentasi resmi runtime Bun & `bun:sqlite`
+- [Scalar API Reference](https://github.com/scalar/scalar) — Dokumentasi antarmuka OpenAPI interaktif
