@@ -65,8 +65,11 @@ coba_express_microservice/
 
 ## Prasyarat
 
-- [Bun](https://bun.com) v1.3+ (untuk menjalankan secara lokal tanpa Docker)
-- [Docker](https://www.docker.com/) & **Docker Compose** (untuk menjalankan dalam container)
+- **Jika menjalankan dengan Container (Direkomendasikan):**
+  - **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** (sudah termasuk **Docker Engine** dan **Docker Compose**)
+  - **Khusus Pengguna Windows:** **WSL 2 (*Windows Subsystem for Linux*)** aktif sebagai *backend* Docker Desktop
+- **Jika menjalankan secara Lokal tanpa Docker:**
+  - **[Bun](https://bun.com)** v1.3+
 
 ---
 
@@ -74,7 +77,23 @@ coba_express_microservice/
 
 Seluruh service telah dilengkapi `Dockerfile` dan dikonfigurasi dalam `docker-compose.yml` sehingga dapat di-build dan dijalankan bersamaan dengan satu perintah.
 
-### 1. Build Image & Jalankan Seluruh Container
+### 1. Persiapan WSL 2 & Docker Desktop (Khusus Windows)
+
+Jika Docker Desktop menampilkan pesan *WSL not installed* atau perintah `docker` belum dikenali di terminal:
+
+1. **Instal WSL 2:** Buka **PowerShell sebagai Administrator** (*Run as administrator*), lalu jalankan:
+   ```powershell
+   wsl --install
+   ```
+2. **Restart Windows** agar instalasi WSL 2 dan fitur virtualisasi aktif sepenuhnya.
+3. **Jalankan Docker Desktop:** Buka aplikasi **Docker Desktop** dari Start Menu dan tunggu hingga status di pojok kiri bawah menunjukkan **Engine running**.
+4. **Verifikasi di Terminal:**
+   ```bash
+   docker --version
+   docker compose version
+   ```
+
+### 2. Build Image & Jalankan Seluruh Container
 
 Jalankan perintah berikut di root folder proyek:
 
@@ -85,7 +104,7 @@ docker compose up --build -d
 - `--build`: Memaksa Docker membangun ulang image terbaru (termasuk men-generate `swagger-output.json` di tiap service).
 - `-d`: Menjalankan seluruh container di latar belakang (*detached mode*).
 
-### 2. Perintah Manajemen Docker Lainnya
+### 3. Perintah Manajemen Docker Lainnya
 
 - **Build image saja tanpa langsung menjalankan container:**
   ```bash
@@ -134,7 +153,7 @@ cd notification-service && bun install && cd ..
 
 Buat file `.env` di masing-masing folder service:
 
-* **`api-gateway/.env`**
+- **`api-gateway/.env`**
   ```env
   PORT=3000
   JWT_SECRET=rahasia_super_aman
@@ -143,19 +162,19 @@ Buat file `.env` di masing-masing folder service:
   NOTIFICATION_SERVICE_URL=[http://127.0.0.1:3003](http://127.0.0.1:3003)
   ```
 
-* **`auth-service/.env`**
+- **`auth-service/.env`**
   ```env
   PORT=3001
   JWT_SECRET=rahasia_super_aman
   ```
 
-* **`todo-service/.env`**
+- **`todo-service/.env`**
   ```env
   PORT=3002
   NOTIFICATION_SERVICE_URL=[http://127.0.0.1:3003](http://127.0.0.1:3003)
   ```
 
-* **`notification-service/.env`**
+- **`notification-service/.env`**
   ```env
   PORT=3003
   ```
